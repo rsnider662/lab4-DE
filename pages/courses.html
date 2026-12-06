@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Курсы</title>
     <link rel="stylesheet" href="../styles/style.css">
+    <script src="../scripts/calc.js" defer></script>
 </head>
 <body>
     <main>
@@ -57,43 +58,56 @@
             <!-- калькулятор -->
             <!-- выбор продолжительности занятия, количества занятий и тарифа - 3 выбора -->
             <h2>Калькулятор</h2> 
-            <div id="calc">
-                <form action="#" method="POST">
-                    <fieldset>
-                        <div>
-                            <label for="duration">Продолжительность занятий (в днях)</label>
-                            <p>
-                                <select name="duration" id="duration">
-                                    <option value="1">100</option>
-                                    <option value="1">200</option>
-                                    <option value="1">300</option>
-                                </select>
-                            </p>
-                        </div>
-                        <div>
-                            <label for="amount">Количество занятий</label>
-                            <p>
-                                <select name="amount" id="amount">
-                                    <option value="1">10</option>
-                                    <option value="1">20</option>
-                                    <option value="1">30</option>
-                                </select>
-                            </p>
-                        </div>
-                        <div>
-                            <label for="rate">Тариф</label>
-                            <p>
-                                <select name="rate" id="rate">
-                                    <option value="1">1000</option>
-                                    <option value="1">2000</option>
-                                    <option value="1">3000</option>
-                                </select>
-                            </p>
-                        </div>
-                        <h3 id="total">Итого:  $</h3>
-                    </fieldset>
+            <fieldset>
+                <form id="calc">
+                    <div>
+                        <label for="choice">Выбор занятия</label>
+                        <p>
+                            <select name="choice" id="choice">
+                                <option value="0">-</option>
+                                <option value="200">Название1</option>
+                                <option value="400">Название2</option>
+                                <option value="600">Название3</option>
+                                <option value="800">Название4</option>
+                            </select>
+                        </p>
+                    </div>
+                    <div>
+                        <label for="duration">Продолжительность занятий (в днях)</label>
+                        <p>
+                            <select name="duration" id="duration">
+                                <option value="0">-</option>
+                                <option value="100">10</option>
+                                <option value="200">20</option>
+                                <option value="300">30</option>
+                            </select>
+                        </p>
+                    </div>
+                    <div>
+                        <label for="amount">Количество занятий</label>
+                        <p>
+                            <select name="amount" id="amount">
+                                <option value="0">-</option>
+                                <option value="100">10</option>
+                                <option value="200">20</option>
+                                <option value="300">30</option>
+                            </select>
+                        </p>
+                    </div>
+                    <div>
+                        <label for="rate">Тариф</label>
+                        <p>
+                            <select name="rate" id="rate">
+                                <option value="0">-</option>
+                                <option value="100">Выгодный</option>
+                                <option value="300">Комфортный</option>
+                                <option value="800">Усиленный</option>
+                            </select>
+                        </p>
+                    </div>
+                    <h3>Итого: <b id="total">0</b> $</h3>
                 </form>
-            </div>
+            </fieldset>
         </section>
         <h3 class="back"><a href="../index.html">Вернуться</a></h3>
     </main>
