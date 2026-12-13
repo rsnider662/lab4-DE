@@ -105,4 +105,5 @@ h2 a, h3 a {
     background-color: burlywood;
     padding: 20px;
     width: 400px;
+    border-radius: 50px;
 }

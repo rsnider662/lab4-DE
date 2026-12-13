@@ -39,27 +39,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $conn->begin_transaction();
         try {
-            // 1. Найти активную группу выбранного курса
-            //    (по схеме UNIQUE(course_id) группа у курса одна,
-            //     но status может быть graduated/cancelled)
-            $stmt = $conn->prepare(
-                "SELECT group_id, manager_id
-                   FROM group_study
-                  WHERE course_id = ? AND status = 'active'
-                  LIMIT 1"
-            );
-            $stmt->bind_param("i", $course_id);
-            $stmt->execute();
-            $grp = $stmt->get_result()->fetch_assoc();
-            $stmt->close();
+            // $stmt = $conn->prepare(
+            //     "SELECT group_id, manager_id
+            //        FROM group_study
+            //       WHERE course_id = ? AND status = 'active'
+            //       LIMIT 1"
+            // );
+            // $stmt->bind_param("i", $course_id);
+            // $stmt->execute();
+            // $grp = $stmt->get_result()->fetch_assoc();
+            // $stmt->close();
 
-            if (!$grp) {
-                throw new RuntimeException("По выбранному курсу сейчас нет активной группы.");
-            }
-            $group_id   = (int)$grp['group_id'];
-            $manager_id = (int)$grp['manager_id'];
+            // if (!$grp) {
+            //     throw new RuntimeException("По выбранному курсу сейчас нет активной группы.");
+            // }
+            // $group_id   = (int)$grp['group_id'];
+            // $manager_id = (int)$grp['manager_id'];
 
-            // 2. Найти клиента по телефону или создать
             $stmt = $conn->prepare("SELECT client_id FROM client WHERE phone = ? LIMIT 1");
             $stmt->bind_param("s", $phone);
             $stmt->execute();
@@ -84,11 +80,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->close();
             }
 
-            // 3. Проверить, не записан ли уже в эту группу
             $stmt = $conn->prepare(
                 "SELECT 1 FROM record WHERE client_id = ? AND group_id = ? LIMIT 1"
             );
-            $stmt->bind_param("ii", $client_id, $group_id);
+            $stmt->bind_param("ii", $client_id, $course_id);
             $stmt->execute();
             $already = (bool)$stmt->get_result()->fetch_row();
             $stmt->close();
@@ -97,11 +92,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException("Вы уже записаны на этот курс.");
             }
 
-            // 4. Записать в группу
             $stmt = $conn->prepare(
-                "INSERT INTO record (client_id, manager_id, group_id) VALUES (?, ?, ?)"
+            "INSERT INTO record (client_id, course_id, manager_id, group_id)
+            VALUES (?, ?, NULL, NULL)"
             );
-            $stmt->bind_param("iii", $client_id, $manager_id, $group_id);
+            $stmt->bind_param("ii", $client_id, $course_id);
             $stmt->execute();
             $stmt->close();
 
@@ -114,84 +109,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Список курсов, у которых есть активная группа
+// $courses = [];
+// $res = $conn->query(
+//     "SELECT c.course_id, c.name
+//        FROM course c
+//        JOIN group_study g ON g.course_id = c.course_id
+//       WHERE g.status = 'active'
+//       ORDER BY c.name"
+// );
+// if ($res) {
+//     $courses = $res->fetch_all(MYSQLI_ASSOC);
+// }
+
 $courses = [];
-$res = $conn->query(
-    "SELECT c.course_id, c.name
-       FROM course c
-       JOIN group_study g ON g.course_id = c.course_id
-      WHERE g.status = 'active'
-      ORDER BY c.name"
-);
-if ($res) {
-    $courses = $res->fetch_all(MYSQLI_ASSOC);
+$res = $conn->query("SELECT course_id, name FROM course ORDER BY name");
+if (!$res) {
+    die("SQL error: " . $conn->error);
 }
+$courses = $res->fetch_all(MYSQLI_ASSOC);
 
 $conn->close();
 ?>
-
-<!-- <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Страница записи</title>
-    <link rel="stylesheet" href="../styles/style.css">
-</head>
-<body>
-    <main>
-        <section>
-            <div class="chtoto">
-            <h2>Заполните данные</h2>
-            <div class="forma">
-                <form>
-                    <div>
-                        <label for="username">ФИО:</label>
-                        <p>
-                            <input type="text" id="username" name="username" placeholder="Иванов Иван Иванович">
-                        </p>
-                    </div>
-                    <div>
-                        <label for="number">Телефон:</label>
-                        <p>
-                            <input type="text" id="number" name="number" placeholder="+7 923 123-45-67">
-                        </p>
-                    </div>
-                    <div>
-                        <label for="email">Электронная почта:</label>
-                        <p>
-                            <input type="text" id="number" name="number" placeholder="email0@email.com">
-                        </p>
-                    </div>
-                    <div>
-                        <label for="select">Выберите курс:</label>
-                        <p>
-                            <select name="" id="">
-                                <option value=""></option>
-                                <option value=""></option>
-                                <option value=""></option>
-                            </select>
-                        </p>
-                    </div>
-                    <div>
-                        <input type="checkbox">
-                        <label for="checkbox">Подтвердите, что вы принимаете наши правила</label>
-                    </div>
-                    <p>
-                        <button>Записаться</button>
-                    </p>
-                </form>
-            </div>
-        </section>
-    </main>
-    <footer>
-        <h2>Контактная информация:</h2>
-        <p>Ул. Пушкина, дом Колотушкина 6а</p>
-        <p>+7 (923) 123-45-67</p>
-        <p>email0@email.com</p>
-    </footer>
-</body>
-</html> -->
 
 <!DOCTYPE html>
 <html lang="ru">
